@@ -1,4 +1,3 @@
-import { ClarityType } from '@stacks/transactions';
 import toUnicode from 'punycode2/to-unicode';
 import { useEffect, useMemo, useState } from 'react';
 import { hex_to_ascii } from '../lib/string-utils';
@@ -15,17 +14,19 @@ export function Address({ addr }: { addr: string }) {
   const [showAscii, setShowAscii] = useState(false);
 
   useEffect(() => {
-    getNameFromAddress(addr).then(data => {
-      if (data.type === ClarityType.ResponseOk && data.value.type === ClarityType.OptionalSome) {
-        const { name, namespace } = data.value.value.value;
-
-        const nameStr = hex_to_ascii(name.value);
+    const fn = async (addr: string) => {
+      const data = await getNameFromAddress(addr);
+      if (data.ok) {
+        const { name, namespace } = data.ok;
+        const nameStr = hex_to_ascii(name);
         const namePunycodeStr = toUnicode(nameStr);
-        const namespaceStr = hex_to_ascii(namespace.value);
+        const namespaceStr = hex_to_ascii(namespace);
         setNameAscii(nameStr === namePunycodeStr ? undefined : `${nameStr}.${namespaceStr}`);
         setNameOrAddress(`${namePunycodeStr}.${namespaceStr}`);
       }
-    });
+    };
+
+    fn(addr);
   }, [addr]);
 
   return (
